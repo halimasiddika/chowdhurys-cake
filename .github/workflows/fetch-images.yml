@@ -1,0 +1,25 @@
+name: Fetch cover and logo
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/fetch-images.yml']
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download cover and logo into repo
+        run: |
+          mkdir -p images
+          curl -L --fail -o images/cover.jpg "https://scontent-del3-2.xx.fbcdn.net/v/t39.30808-6/730104605_122132266593035397_6465639216365592989_n.jpg?stp=dst-jpg_tt6&cstp=mx1402x1122&ctp=s1402x1122&_nc_cat=108&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=cc71e4&_nc_ohc=QLSvm-4DHioQ7kNvwEyv_gn&_nc_oc=AdosAph5e6_iFgt4Ayjpi5L_u9LNiYX1vI3jxvh9eGJlN0PrZXkhv_im2yFktD7KNs72a0BUqW1r4eaUzyBGHYzc&_nc_zt=23&_nc_ht=scontent-del3-2.xx&_nc_gid=semfToEGug0gh4FE-G0hdQ&_nc_ss=7b3a8&oh=00_AQXpsHPWL-HjVo6m3-tN2vHpNLUAr6RDXW7kI2Fs5fm1aQ&oe=6B29EDED"
+          curl -L --fail -o images/logo.jpg "https://scontent-del2-2.xx.fbcdn.net/v/t39.30808-6/695291194_122128652535035397_2033146197295723643_n.jpg?stp=dst-jpg_tt6&cstp=mx375x368&ctp=s375x368&_nc_cat=105&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=6ee11a&_nc_ohc=9JhHvaum7-8Q7kNvwGdU6rM&_nc_oc=AdotD17R_0ymCyS1sJ76TCtFaF4PsKq3b4JoeVsl5XkBrrNelMVR_qji7rKQP2U4tCJXWA-faNMJWe_Baj4y6qBU&_nc_zt=23&_nc_ht=scontent-del2-2.xx&_nc_gid=OQYjpGkLVSgcZ9zn2sgK9A&_nc_ss=7b3a8&oh=00_AQU1A_gtbgJguUiTS9eZVXCxs-hSG6tWUPI3FYNiR2eR1Q&oe=6B29D601"
+          ls -lh images/cover.jpg images/logo.jpg
+      - name: Commit images
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add images/cover.jpg images/logo.jpg
+          git diff --cached --quiet || git commit -m "Add cover and logo images"
+          git push
